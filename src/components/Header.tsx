@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LayoutGrid, PenLine, Package, Bell, LogOut, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -11,9 +11,10 @@ const Header: React.FC = () => {
   const location = useLocation();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const bellButtonRef = useRef<HTMLButtonElement | null>(null);
   const { user, logout } = useAuth();
 
-  // Real-time listener for unread notification count
   useEffect(() => {
     if (!user) return;
     const q = query(
@@ -28,6 +29,32 @@ const Header: React.FC = () => {
     });
     return () => unsubscribe();
   }, [user]);
+
+  const updateAnchorRect = useCallback(() => {
+    if (bellButtonRef.current) {
+      setAnchorRect(bellButtonRef.current.getBoundingClientRect());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isNotifOpen) return;
+
+    updateAnchorRect();
+    window.addEventListener("resize", updateAnchorRect);
+    window.addEventListener("scroll", updateAnchorRect, true);
+
+    return () => {
+      window.removeEventListener("resize", updateAnchorRect);
+      window.removeEventListener("scroll", updateAnchorRect, true);
+    };
+  }, [isNotifOpen, updateAnchorRect]);
+
+  const handleToggleNotifications = () => {
+    if (!isNotifOpen) {
+      updateAnchorRect();
+    }
+    setIsNotifOpen((open) => !open);
+  };
 
   const navItems = [
     { path: "/", label: "Shop", icon: LayoutGrid },
@@ -78,7 +105,8 @@ const Header: React.FC = () => {
           )}
           <div className="relative">
             <button
-              onClick={() => setIsNotifOpen(!isNotifOpen)}
+              ref={bellButtonRef}
+              onClick={handleToggleNotifications}
               className="p-2.5 rounded-full hover:bg-muted transition-colors relative"
             >
               <Bell className="w-5 h-5 text-muted-foreground" />
@@ -91,7 +119,12 @@ const Header: React.FC = () => {
 
             <AnimatePresence>
               {isNotifOpen && (
-                <NotificationPanel onClose={() => setIsNotifOpen(false)} unreadCount={unreadCount} setUnreadCount={setUnreadCount} />
+                <NotificationPanel
+                  anchorRect={anchorRect}
+                  onClose={() => setIsNotifOpen(false)}
+                  unreadCount={unreadCount}
+                  setUnreadCount={setUnreadCount}
+                />
               )}
             </AnimatePresence>
           </div>
