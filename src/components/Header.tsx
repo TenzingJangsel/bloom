@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import { LayoutGrid, PenLine, Package, Bell, LogOut, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import NotificationPanel from "./NotificationPanel";
@@ -11,9 +11,10 @@ const Header: React.FC = () => {
   const location = useLocation();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const bellButtonRef = useRef<HTMLButtonElement | null>(null);
   const { user, logout } = useAuth();
 
-  // Real-time listener for unread notification count
   useEffect(() => {
     if (!user) return;
     const q = query(
@@ -28,6 +29,30 @@ const Header: React.FC = () => {
     });
     return () => unsubscribe();
   }, [user]);
+
+  const updateAnchorRect = useCallback(() => {
+    if (bellButtonRef.current) {
+      setAnchorRect(bellButtonRef.current.getBoundingClientRect());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isNotifOpen) return;
+
+    updateAnchorRect();
+    window.addEventListener("resize", updateAnchorRect);
+    window.addEventListener("scroll", updateAnchorRect, true);
+
+    return () => {
+      window.removeEventListener("resize", updateAnchorRect);
+      window.removeEventListener("scroll", updateAnchorRect, true);
+    };
+  }, [isNotifOpen, updateAnchorRect]);
+
+  const handleToggleNotifications = () => {
+    if (!isNotifOpen) updateAnchorRect();
+    setIsNotifOpen((open) => !open);
+  };
 
   const navItems = [
     { path: "/", label: "Shop", icon: LayoutGrid },
@@ -78,22 +103,26 @@ const Header: React.FC = () => {
           )}
           <div className="relative">
             <button
-              onClick={() => setIsNotifOpen(!isNotifOpen)}
-              className="p-2.5 rounded-full hover:bg-muted transition-colors relative"
+              ref={bellButtonRef}
+              onClick={handleToggleNotifications}
+              className="relative rounded-full p-2.5 transition-colors hover:bg-muted"
             >
               <Bell className="w-5 h-5 text-muted-foreground" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-4 h-4 bg-destructive text-[10px] font-bold text-destructive-foreground flex items-center justify-center rounded-full border-2 border-background">
+                <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full border-2 border-background bg-destructive text-[10px] font-bold text-destructive-foreground">
                   {unreadCount}
                 </span>
               )}
             </button>
 
-            <AnimatePresence>
-              {isNotifOpen && (
-                <NotificationPanel onClose={() => setIsNotifOpen(false)} unreadCount={unreadCount} setUnreadCount={setUnreadCount} />
-              )}
-            </AnimatePresence>
+            {isNotifOpen && (
+              <NotificationPanel
+                anchorRect={anchorRect}
+                onClose={() => setIsNotifOpen(false)}
+                unreadCount={unreadCount}
+                setUnreadCount={setUnreadCount}
+              />
+            )}
           </div>
 
           <button
