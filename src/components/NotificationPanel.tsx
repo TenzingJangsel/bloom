@@ -143,8 +143,8 @@ const NotificationPanel: React.FC<{
             />
             <motion.div
               layoutId={`notif-${selectedId}`}
-              className="relative w-full max-w-md bg-card border border-border shadow-2xl rounded-3xl p-8 overflow-hidden mx-auto"
-              style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", maxWidth: "min(28rem, calc(100vw - 2rem))" }}
+              className="relative z-[61] w-full max-w-md bg-card border border-border shadow-2xl rounded-3xl p-8 overflow-hidden"
+              style={{ maxWidth: "min(28rem, calc(100vw - 2rem))" }}
             >
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
