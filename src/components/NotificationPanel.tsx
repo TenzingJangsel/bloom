@@ -133,7 +133,7 @@ const NotificationPanel: React.FC<{
 
       <AnimatePresence>
         {selectedId && selectedNotif && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -143,7 +143,8 @@ const NotificationPanel: React.FC<{
             />
             <motion.div
               layoutId={`notif-${selectedId}`}
-              className="relative w-full max-w-md bg-card border border-border shadow-2xl rounded-3xl p-8 overflow-hidden"
+              className="relative w-full max-w-md bg-card border border-border shadow-2xl rounded-3xl p-8 overflow-hidden mx-auto"
+              style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", maxWidth: "min(28rem, calc(100vw - 2rem))" }}
             >
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
