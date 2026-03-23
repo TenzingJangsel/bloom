@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { LayoutGrid, PenLine, Package, Bell, LogOut, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import NotificationPanel from "./NotificationPanel";
@@ -50,9 +50,7 @@ const Header: React.FC = () => {
   }, [isNotifOpen, updateAnchorRect]);
 
   const handleToggleNotifications = () => {
-    if (!isNotifOpen) {
-      updateAnchorRect();
-    }
+    if (!isNotifOpen) updateAnchorRect();
     setIsNotifOpen((open) => !open);
   };
 
@@ -107,26 +105,24 @@ const Header: React.FC = () => {
             <button
               ref={bellButtonRef}
               onClick={handleToggleNotifications}
-              className="p-2.5 rounded-full hover:bg-muted transition-colors relative"
+              className="relative rounded-full p-2.5 transition-colors hover:bg-muted"
             >
               <Bell className="w-5 h-5 text-muted-foreground" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-4 h-4 bg-destructive text-[10px] font-bold text-destructive-foreground flex items-center justify-center rounded-full border-2 border-background">
+                <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full border-2 border-background bg-destructive text-[10px] font-bold text-destructive-foreground">
                   {unreadCount}
                 </span>
               )}
             </button>
 
-            <AnimatePresence>
-              {isNotifOpen && (
-                <NotificationPanel
-                  anchorRect={anchorRect}
-                  onClose={() => setIsNotifOpen(false)}
-                  unreadCount={unreadCount}
-                  setUnreadCount={setUnreadCount}
-                />
-              )}
-            </AnimatePresence>
+            {isNotifOpen && (
+              <NotificationPanel
+                anchorRect={anchorRect}
+                onClose={() => setIsNotifOpen(false)}
+                unreadCount={unreadCount}
+                setUnreadCount={setUnreadCount}
+              />
+            )}
           </div>
 
           <button
