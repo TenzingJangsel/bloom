@@ -133,7 +133,7 @@ const NotificationPanel: React.FC<{
       </motion.div>
 
       <AnimatePresence>
-        {selectedId && selectedNotif && (
+        {selectedId && selectedNotif && createPortal(
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
@@ -163,7 +163,8 @@ const NotificationPanel: React.FC<{
                 </button>
               </div>
             </motion.div>
-          </div>
+          </div>,
+          document.body
         )}
       </AnimatePresence>
     </>
